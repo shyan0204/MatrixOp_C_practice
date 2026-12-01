@@ -1,29 +1,55 @@
 #include <stdio.h>
 #include "matrixop.h"
-void matrixAdjoint3x3(float*matrixA,float*result){
-    result[0] = matrixA[4]*matrixA[8] - matrixA[5]*matrixA[7];
-    result[1] = matrixA[2]*matrixA[7] - matrixA[1]*matrixA[8];
-    result[2] = matrixA[1]*matrixA[5] - matrixA[2]*matrixA[4];
-    result[3] = matrixA[5]*matrixA[6] - matrixA[3]*matrixA[8];
-    result[4] = matrixA[0]*matrixA[8] - matrixA[2]*matrixA[6];
-    result[5] = matrixA[2]*matrixA[3] - matrixA[0]*matrixA[5];
-    result[6] = matrixA[3]*matrixA[7] - matrixA[4]*matrixA[6];
-    result[7] = matrixA[1]*matrixA[6] - matrixA[0]*matrixA[7];
-    result[8] = matrixA[0]*matrixA[4] - matrixA[1]*matrixA[3];
+
+// 1. 補上行列式計算函式
+void matrixDet3x3(float* matrixA, float* result) {
+    *result = matrixA[0] * (matrixA[4] * matrixA[8] - matrixA[5] * matrixA[7]) -
+              matrixA[1] * (matrixA[3] * matrixA[8] - matrixA[5] * matrixA[6]) +
+              matrixA[2] * (matrixA[3] * matrixA[7] - matrixA[4] * matrixA[6]);
 }
-int main() {
-    float matrixA[9] = {1, 2, 3, 0, 1, 4, 5, 6, 0};
-    float result[9];
-    
+
+// 2. 補上伴隨矩陣 (Adjoint) 計算函式（餘因子矩陣的轉置）
+void matrixAdjoint3x3(float* matrixA, float* result) {
+    result[0] =  (matrixA[4] * matrixA[8] - matrixA[5] * matrixA[7]);
+    result[1] = -(matrixA[1] * matrixA[8] - matrixA[2] * matrixA[7]);
+    result[2] =  (matrixA[1] * matrixA[5] - matrixA[2] * matrixA[4]);
+
+    result[3] = -(matrixA[3] * matrixA[8] - matrixA[5] * matrixA[6]);
+    result[4] =  (matrixA[0] * matrixA[8] - matrixA[2] * matrixA[6]);
+    result[5] = -(matrixA[0] * matrixA[5] - matrixA[2] * matrixA[3]);
+
+    result[6] =  (matrixA[3] * matrixA[7] - matrixA[4] * matrixA[6]);
+    result[7] = -(matrixA[0] * matrixA[7] - matrixA[1] * matrixA[6]);
+    result[8] =  (matrixA[0] * matrixA[4] - matrixA[1] * matrixA[3]);
+}
+
+// 3. 反矩陣計算函式
+void matrixInverse3x3(float* matrixA, float* result) {
+    float det;
+    matrixDet3x3(matrixA, &det);
+    if (det == 0) {
+        printf("Matrix is singular, cannot compute inverse.\n");
+        return;
+    }
     matrixAdjoint3x3(matrixA, result);
-    
-    printf("Adjoint of the matrix:\n");
-    for(int i = 0; i < 3; i++) {
-        for(int j = 0; j < 3; j++) {
+    for (int i = 0; i < 9; i++) {
+        result[i] /= det;
+    }
+}
+
+int main() {
+    float matrixA[9] = {4, 7, 2, 3, 6, 1, 5, 8, 9};
+    float result[9];
+
+    matrixInverse3x3(matrixA, result);
+
+    printf("Inverse of the matrix:\n");
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
             printf("%f ", result[i * 3 + j]);
         }
         printf("\n");
     }
-    
+
     return 0;
 }
