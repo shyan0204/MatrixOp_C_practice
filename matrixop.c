@@ -1,34 +1,28 @@
 #include <stdio.h>
 #include "matrixop.h"
 
-void matrixElementWiseMultiplication(float*matrixA,float*matrixB,float*result){
-    for(int i=0;i<3;i++){
-        for(int j=0;j<3;j++){
-            result[i*3+j]=matrixA[i*3+j]*matrixB[i*3+j];
+void matrixElementWiseMultiplication(float* matrixA, float* matrixB, float* result) {
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            result[i * 3 + j] = matrixA[i * 3 + j] * matrixB[i * 3 + j];
         }
     }
 }
 
-void matrixtranspose(float*matrixA,float*matrixB)
-{
-    int i,j;
-    for(i=0;i<3;i++)
-    {
-        for(j=0;j<3;j++)
-        {
-            matrixB[j*3+i]=matrixA[i*3+j];
+void matrixtranspose(float* matrixA, float* matrixB) {
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            matrixB[j * 3 + i] = matrixA[i * 3 + j];
         }
     }
 }
 
-// 1. 補上行列式計算函式
 void matrixDet3x3(float* matrixA, float* result) {
     *result = matrixA[0] * (matrixA[4] * matrixA[8] - matrixA[5] * matrixA[7]) -
               matrixA[1] * (matrixA[3] * matrixA[8] - matrixA[5] * matrixA[6]) +
               matrixA[2] * (matrixA[3] * matrixA[7] - matrixA[4] * matrixA[6]);
 }
 
-// 2. 補上伴隨矩陣 (Adjoint) 計算函式（餘因子矩陣的轉置）
 void matrixAdjoint3x3(float* matrixA, float* result) {
     result[0] =  (matrixA[4] * matrixA[8] - matrixA[5] * matrixA[7]);
     result[1] = -(matrixA[1] * matrixA[8] - matrixA[2] * matrixA[7]);
@@ -43,7 +37,6 @@ void matrixAdjoint3x3(float* matrixA, float* result) {
     result[8] =  (matrixA[0] * matrixA[4] - matrixA[1] * matrixA[3]);
 }
 
-// 3. 反矩陣計算函式
 void matrixInverse3x3(float* matrixA, float* result) {
     float det;
     matrixDet3x3(matrixA, &det);
@@ -57,23 +50,40 @@ void matrixInverse3x3(float* matrixA, float* result) {
     }
 }
 
+void matrixPseudoInverse3x3(float* matrixA, float* result) {
+    float det;
+    matrixDet3x3(matrixA, &det);
+    if (det != 0) {
+        matrixInverse3x3(matrixA, result);
+    } else {
+        printf("Matrix is singular, cannot compute pseudo-inverse.\n");
+    }
+}
+
+// 合併後的唯一一個 main 函式
 int main() {
-    float matrixA[9]={1,2,3,4,5,6,7,8,9};
-    float matrixB[9]={9,8,7,6,5,4,3,2,1};
+    float matrixA[9] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+    float matrixB[9] = {9, 8, 7, 6, 5, 4, 3, 2, 1};
     float result[9];
-    matrixElementWiseMultiplication(matrixA,matrixB,result);
-    for(int i=0;i<3;i++){
-        for(int j=0;j<3;j++){
-            printf("%f ",result[i*3+j]);
+    float det;
+
+    // 1. 測試逐元素相乘
+    matrixElementWiseMultiplication(matrixA, matrixB, result);
+    printf("Element-wise Multiplication:\n");
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            printf("%f ", result[i * 3 + j]);
         }
         printf("\n");
     }
 
-    matrixDet3x3(matrixA, &result[0]);
-    printf("Determinant of the matrix: %f\n", result[0]);
+    // 2. 測試行列式
+    matrixDet3x3(matrixA, &det);
+    printf("\nDeterminant of the matrix: %f\n", det);
 
+    // 3. 測試伴隨矩陣
     matrixAdjoint3x3(matrixA, result);
-    printf("Adjoint of the matrix:\n");
+    printf("\nAdjoint of the matrix:\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             printf("%f ", result[i * 3 + j]);
@@ -82,14 +92,4 @@ int main() {
     }
 
     return 0;
-}
-
-void matrixPseudoInverse3x3(float*matrixA,float*result){
-    float det;
-    matrixDet3x3(matrixA, &det);
-    if (det != 0) {
-        matrixInverse3x3(matrixA, result);
-    } else {
-        printf("Matrix is singular, cannot compute pseudo-inverse.\n");
-    }
 }
