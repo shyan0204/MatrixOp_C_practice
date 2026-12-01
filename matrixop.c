@@ -1,4 +1,6 @@
-#include"matrixop.h"
+#include <stdio.h>
+#include "matrixop.h"
+
 void matrixElementWiseMultiplication(float*matrixA,float*matrixB,float*result){
     for(int i=0;i<3;i++){
         for(int j=0;j<3;j++){
@@ -6,19 +8,7 @@ void matrixElementWiseMultiplication(float*matrixA,float*matrixB,float*result){
         }
     }
 }
-int main(){
-    float matrixA[9]={1,2,3,4,5,6,7,8,9};
-    float matrixB[9]={9,8,7,6,5,4,3,2,1};
-    float result[9];
-    matrixElementWiseMultiplication(matrixA,matrixB,result);
-    for(int i=0;i<3;i++){
-        for(int j=0;j<3;j++){
-            printf("%f ",result[i*3+j]);
-        }
-        printf("\n");
-    }
-    return 0;
-}
+
 void matrixtranspose(float*matrixA,float*matrixB)
 {
     int i,j;
@@ -30,8 +20,6 @@ void matrixtranspose(float*matrixA,float*matrixB)
         }
     }
 }
-#include <stdio.h>
-#include "matrixop.h"
 
 // 1. 補上行列式計算函式
 void matrixDet3x3(float* matrixA, float* result) {
@@ -70,12 +58,22 @@ void matrixInverse3x3(float* matrixA, float* result) {
 }
 
 int main() {
-    float matrixA[9] = {4, 7, 2, 3, 6, 1, 5, 8, 9};
+    float matrixA[9]={1,2,3,4,5,6,7,8,9};
+    float matrixB[9]={9,8,7,6,5,4,3,2,1};
     float result[9];
+    matrixElementWiseMultiplication(matrixA,matrixB,result);
+    for(int i=0;i<3;i++){
+        for(int j=0;j<3;j++){
+            printf("%f ",result[i*3+j]);
+        }
+        printf("\n");
+    }
 
-    matrixInverse3x3(matrixA, result);
+    matrixDet3x3(matrixA, &result[0]);
+    printf("Determinant of the matrix: %f\n", result[0]);
 
-    printf("Inverse of the matrix:\n");
+    matrixAdjoint3x3(matrixA, result);
+    printf("Adjoint of the matrix:\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             printf("%f ", result[i * 3 + j]);
@@ -84,4 +82,14 @@ int main() {
     }
 
     return 0;
+}
+
+void matrixPseudoInverse3x3(float*matrixA,float*result){
+    float det;
+    matrixDet3x3(matrixA, &det);
+    if (det != 0) {
+        matrixInverse3x3(matrixA, result);
+    } else {
+        printf("Matrix is singular, cannot compute pseudo-inverse.\n");
+    }
 }
