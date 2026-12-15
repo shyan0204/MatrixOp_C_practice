@@ -113,19 +113,31 @@ void matrixMultiplication(float*matrixA,float*matrixB,float*result)
 void matrixPseudoInverse3x3(float*matrixA,float*result)
 {
     float det;
+    float At[9],AtA[9],inv[9];
     matrixDet3x3(matrixA,&det);
     if(det==0)
     {
         printf("Matrix is singular, cannot compute pseudo-inverse.\n");
         return;
     }
-    matrixAdjoint3x3(matrixA,result);
-    for(int i=0;i<9;i++)
-    {
-        result[i]/=det;
-
-    }
+    matrixtranspose(matrixA,At);          // A^T
+    matrixMultiplication(At,matrixA,AtA); // A^T * A
+    matrixInverse3x3(AtA,inv);            // (A^T * A)^-1
+    matrixMultiplication(inv,At,result);  // (A^T * A)^-1 * A^T
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void matrixDet2x2(float*matrixA,float*result)
