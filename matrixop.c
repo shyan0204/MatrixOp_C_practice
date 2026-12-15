@@ -94,6 +94,7 @@ void matrixAddition(float*matrixA,float*matrixB,float*result)
         result[i]=matrixA[i]+matrixB[i];
     }
 }
+
 void matrixMultiplication(float*matrixA,float*matrixB,float*result)
 {
     int i,j,k;
@@ -107,6 +108,22 @@ void matrixMultiplication(float*matrixA,float*matrixB,float*result)
                 result[i*3+j]+=matrixA[i*3+k]*matrixB[k*3+j];
             }
         }
+    }
+}
+void matrixPseudoInverse3x3(float*matrixA,float*result)
+{
+    float det;
+    matrixDet3x3(matrixA,&det);
+    if(det==0)
+    {
+        printf("Matrix is singular, cannot compute pseudo-inverse.\n");
+        return;
+    }
+    matrixAdjoint3x3(matrixA,result);
+    for(int i=0;i<9;i++)
+    {
+        result[i]/=det;
+
     }
 }
 
