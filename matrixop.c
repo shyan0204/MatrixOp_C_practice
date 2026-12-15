@@ -84,15 +84,7 @@ int main() {
     return 0;
 }
 
-void matrixPseudoInverse3x3(float*matrixA,float*result){
-    float det;
-    matrixDet3x3(matrixA, &det);
-    if (det != 0) {
-        matrixInverse3x3(matrixA, result);
-    } else {
-        printf("Matrix is singular, cannot compute pseudo-inverse.\n");
-    }
-}
+
 
 void matrixAddition(float*matrixA,float*matrixB,float*result)
 {
